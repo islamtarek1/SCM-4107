@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+               xmlns:inv="urn:scm-4107:inventory">
+  <soap:Body>
+    <inv:GetAvailability>
+      <inv:ResourceId>4107-R1</inv:ResourceId>
+    </inv:GetAvailability>
+  </soap:Body>
+</soap:Envelope>

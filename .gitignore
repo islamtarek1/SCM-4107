@@ -1,0 +1,30 @@
+## .NET build outputs
+**/bin/
+**/obj/
+*.user
+*.suo
+
+## .NET test and coverage output
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+## VS Code
+.vscode/
+*.code-workspace
+
+## Secrets and local configuration
+.env
+.env.*
+*.pfx
+*.p12
+secrets/
+**/appsettings.*.Local.json
+
+## OS files
+.DS_Store
+Thumbs.db
+
+## Logs
+*.log

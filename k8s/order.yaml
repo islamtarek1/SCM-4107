@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order
+  namespace: scm-4107
+  labels:
+    app: order
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order
+  template:
+    metadata:
+      labels:
+        app: order
+    spec:
+      containers:
+        - name: order
+          image: scm-4107-order:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_URLS
+              value: http://+:8080
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: InventoryGrpc__Address
+              value: http://inventory.scm-4107.svc.cluster.local:8080
+            - name: Jwt__SigningKey
+              valueFrom:
+                secretKeyRef:
+                  name: scm-4107-jwt
+                  key: signing-key
+            - name: Jwt__Issuer
+              value: scm-4107-order-service
+            - name: Jwt__Audience
+              value: scm-4107-clients
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order
+  namespace: scm-4107
+  labels:
+    app: order
+spec:
+  type: NodePort
+  selector:
+    app: order
+  ports:
+    - name: http
+      port: 5149
+      targetPort: http
+      nodePort: 30549
+      protocol: TCP

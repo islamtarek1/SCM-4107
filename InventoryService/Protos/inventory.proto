@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+option csharp_namespace = "SCM_4107.InventoryService";
+
+package inventory;
+
+service Inventory {
+    rpc GetStock (StockRequest) returns (StockResponse);
+    rpc ReserveStock (ReserveRequest) returns (ReserveResponse);
+    rpc AdjustStock (AdjustRequest) returns (AdjustResponse);
+    rpc ReleaseStock (ReleaseRequest) returns (ReleaseResponse);
+    rpc ResetInventory (ResetRequest) returns (ResetResponse);
+}
+
+message StockRequest {
+    string resourceId = 1;
+}
+
+message StockResponse {
+    string resourceId = 1;
+    int32 availableQuantity = 2;
+}
+
+message ReserveRequest {
+    string resourceId = 1;
+    int32 quantity = 2;
+}
+
+message ReserveResponse {
+    bool success = 1;
+    string message = 2;
+    int32 remainingQuantity = 3;
+}
+
+message AdjustRequest {
+    string resourceId = 1;
+    // Signed delta: positive values increase stock; negative values decrease stock.
+    // Zero is rejected. The resulting quantity must satisfy the resource minimum.
+    int32 quantity = 2;
+}
+
+message AdjustResponse {
+    bool success = 1;
+    string message = 2;
+    int32 newQuantity = 3;
+}
+
+message ReleaseRequest {
+    string resourceId = 1;
+    int32 quantity = 2;
+    string transactionId = 3;
+}
+
+message ReleaseResponse {
+    bool success = 1;
+    string message = 2;
+    int32 remainingQuantity = 3;
+}
+
+message ResetRequest {}
+
+message ResetResponse {
+    bool success = 1;
+    string message = 2;
+}

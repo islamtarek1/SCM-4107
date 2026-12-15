@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="InventoryService.Tests/InventoryService.Tests.csproj" />
+  <Project Path="InventoryService/InventoryService.csproj" />
+  <Project Path="OrderService.Tests/OrderService.Tests.csproj" />
+  <Project Path="OrderService/OrderService.csproj" />
+</Solution>

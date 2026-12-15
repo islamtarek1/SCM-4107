@@ -1,0 +1,37 @@
+services:
+  inventory:
+    image: scm-4107-inventory:1.0.0
+    build:
+      context: .
+      dockerfile: InventoryService/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      Kestrel__EndpointDefaults__Protocols: Http2
+    expose:
+      - "8080"
+    networks:
+      - scm-4107
+
+  order:
+    image: scm-4107-order:1.0.0
+    build:
+      context: .
+      dockerfile: OrderService/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      InventoryGrpc__Address: http://inventory:8080
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY before starting Compose}
+      Jwt__Issuer: scm-4107-order-service
+      Jwt__Audience: scm-4107-clients
+    ports:
+      - "5149:8080"
+    depends_on:
+      - inventory
+    networks:
+      - scm-4107
+
+networks:
+  scm-4107:
+    name: scm-4107

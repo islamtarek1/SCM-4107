@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+.git/
+.env
+.env.*
+*.pfx
+*.p12
+TestResults/

@@ -1,0 +1,14 @@
+{
+  "Assignment": {
+    "Number": "4107",
+    "Namespace": "scm-4107",
+    "InitialQuantities": {
+      "4107-R1": 4127,
+      "4107-R2": 4132,
+      "4107-R3": 4137
+    },
+    "MinimumQuantities": {
+      "4107-R1": 2
+    }
+  }
+}
