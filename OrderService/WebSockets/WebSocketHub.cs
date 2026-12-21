@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.IO;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
@@ -76,6 +77,18 @@ public sealed class WebSocketHub
         {
             _logger.LogDebug(exception, "WebSocket subscriber disconnected.");
         }
+        catch (IOException exception)
+        {
+            _logger.LogDebug(exception, "WebSocket peer disconnected before the connection closed cleanly.");
+        }
+        catch (ObjectDisposedException exception)
+        {
+            _logger.LogDebug(exception, "WebSocket was disposed before the connection closed cleanly.");
+        }
+        catch (OperationCanceledException)
+        {
+            // Normal cancellation when the host or request is shutting down.
+        }
         finally
         {
             _subscribers.TryRemove(subscriber.Id, out _);
@@ -91,6 +104,14 @@ public sealed class WebSocketHub
                 catch (WebSocketException exception)
                 {
                     _logger.LogDebug(exception, "WebSocket close handshake failed.");
+                }
+                catch (IOException exception)
+                {
+                    _logger.LogDebug(exception, "WebSocket peer disconnected before the close handshake completed.");
+                }
+                catch (ObjectDisposedException exception)
+                {
+                    _logger.LogDebug(exception, "WebSocket was disposed before the close handshake completed.");
                 }
             }
         }

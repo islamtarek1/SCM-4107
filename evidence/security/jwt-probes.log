@@ -1,0 +1,18 @@
+Audit timestamp: 2026-12-20T14:15:44+02:00
+GET /api/transactions/not-an-id no JWT -> 401
+GET /api/transactions/not-an-id with valid User JWT -> 404
+PUT /api/transactions/not-an-id with valid User JWT -> 403
+
+Audit timestamp: 2026-12-20T15:05:34+02:00
+Signing key: generated temporarily in process memory; no key or token was written to evidence.
+User/Admin JWTs generated with generate-jwt.py for isolated local service tests.
+Protected REST endpoint responses: missing token 401; malformed token 401; expired token 401; wrong issuer 401; wrong audience 401.
+Valid User access -> GET 404 for a missing transaction, create/read permitted, Admin-only PUT denied with 403.
+Valid Administrator access -> PUT 200 and DELETE 204.
+WebSocket route without bearer token -> 401; authenticated WebSocket connection/subscription succeeded.
+
+Audit timestamp: 2026-12-20T15:09:22+02:00
+Kubernetes JWT signing key was read from the existing Secret only in memory and was not printed or saved.
+Kubernetes missing/invalid/expired token -> 401; valid User GET missing transaction -> 404; User Admin-only PUT -> 403.
+Kubernetes valid User create/read and Administrator update/delete -> 201/200/200/204.
+Issuer/audience and signing-key configuration matched the OrderService environment and the local token generator.

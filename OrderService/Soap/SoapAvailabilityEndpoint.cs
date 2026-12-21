@@ -19,7 +19,9 @@ public static class SoapAvailabilityEndpoint
         }).AllowAnonymous();
 
         endpoints.MapPost("/soap/availability", HandleAvailabilityAsync)
-            .AllowAnonymous();
+            .AllowAnonymous()
+            .Produces(StatusCodes.Status200OK, contentType: "text/xml")
+            .Produces(StatusCodes.Status500InternalServerError, contentType: "text/xml");
 
         return endpoints;
     }

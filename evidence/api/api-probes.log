@@ -1,0 +1,24 @@
+Audit timestamp: 2026-12-20T14:15:44+02:00
+OrderService GET /swagger/v1/swagger.json -> 200
+OrderService GET /soap/availability?wsdl -> 200
+InventoryService GET /openapi/v1.json -> 200
+
+Audit timestamp: 2026-12-20T15:05:34+02:00
+Commands: Release local service processes; GET /swagger; GET /swagger/v1/swagger.json; REST POST/GET/PUT/DELETE /api/transactions; GET /openapi/v1.json; GET /weatherforecast.
+OrderService Swagger UI -> 200
+OrderService live OpenAPI JSON -> 200
+InventoryService live OpenAPI JSON -> 200
+InventoryService GET /weatherforecast -> 200
+OrderService and checked-in OpenAPI path sets matched at test time; the OrderService export was subsequently regenerated from runtime Swagger after the anonymous SOAP security fix.
+REST validation probes with a valid temporary User JWT -> invalid resource 400; zero quantity 400; insufficient inventory 409.
+REST lifecycle with User/Admin roles -> create 201; User read 200; Admin update 200; Admin delete 204; deleted transaction read 404.
+
+Audit timestamp: 2026-12-20T15:09:22+02:00
+Target: existing Kubernetes OrderService at http://localhost:30549
+GET /api/transactions/missing without token -> 401
+GET /api/transactions/missing with invalid or expired token -> 401
+GET /api/transactions/missing with valid User token -> 404
+SOAP GetAvailability on 4107-R2 -> 200; subsequent live query returned AvailableQuantity 4132 after temporary transaction cleanup.
+Kubernetes REST create/read/update/delete temporary transaction -> 201/200/200/204; inventory reservation and release communicated with InventoryService.
+
+[2026-12-20T15:20:31+02:00] Live Swagger GET returned 200; SOAP POST documents 200 and 500 responses and explicit anonymous security; regenerated checked-in Order OpenAPI JSON from runtime response.

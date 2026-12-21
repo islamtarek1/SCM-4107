@@ -1,0 +1,44 @@
+Audit timestamp: 2026-12-16T20:29:20+02:00
+Jenkins runtime console evidence is not available in this local workspace.
+Pipeline source evidence: Jenkinsfile
+
+Audit timestamp: 2026-12-20 (Jenkins controller 2.580.2)
+Windows Jenkins service: Running; http://localhost:8080 responds, but anonymous requests to the job page, job API, agent API, and build endpoint return HTTP 403 (required permission: hudson.model.Hudson.Read). Browser opens the Jenkins sign-in page.
+Job SCM-4107-Pipeline exists locally and loads https://github.com/islamtarek1/SCM-4107.git, scriptPath Jenkinsfile, lightweight checkout enabled.
+Agent scm4107-windows-agent config exists with label windows-docker-desktop, one exclusive executor, and JNLP launcher. Current online status could not be read through the authenticated Jenkins API.
+Credential ID scm-4107-jwt-signing-key exists in the local Jenkins credential store; secret value was not read or displayed.
+Workflow, Pipeline, Git, and Credentials Binding plugin archives are present. No PowerShell plugin archive/folder was found in the active Jenkins plugin directory.
+Most recent historical build: #1, SUCCESS, 2026-12-15 08:03 local. Its console shows Verify Docker Desktop, Build and test, Build Docker images, and Deploy to Kubernetes stages; 19 Inventory tests and 18 Order tests passed, zero skipped.
+nextBuildNumber is 2. No new build was triggered because the Jenkins account/API access is anonymous and denied; no current build number/result is claimed.
+No screenshot was captured; the available browser session stopped at Jenkins sign-in.
+
+Historical-scope note: The local Jenkins access/build findings above describe the 2026-12-20 inspection and predate the successful run summarized below. They are retained as historical evidence.
+
+================================================================
+Latest successful Jenkins run — verified-result summary
+================================================================
+Source: Summary transcribed from user-provided verified results; this is NOT raw Jenkins console output. A raw console transcript is not available in this workspace.
+
+Commit: 891fcf5084c115a41ec3a1dea811c854d7bcb4ce
+Result: SUCCESS
+
+.NET:
+- Restore and build succeeded.
+- Build reported 0 warnings and 0 errors.
+- InventoryService.Tests: 19 passed.
+- OrderService.Tests: 18 passed.
+- Total: 37 tests passed.
+
+Docker:
+- scm-4107-inventory:1.0.0 built successfully.
+- scm-4107-order:1.0.0 built successfully.
+
+Kubernetes:
+- Inventory rollout succeeded.
+- Order rollout succeeded.
+- New pods reached Running and Ready (1/1), with 0 restarts.
+
+Vulnerability scan result:
+- NU1903 warning did not appear.
+
+No build number, build URL, timestamp, or raw console lines are recorded here because those details were not supplied.

@@ -1,6 +1,9 @@
 using Grpc.Net.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Text;
 using SCM_4107.InventoryService;
 using SCM_4107.OrderService.Models;
@@ -22,7 +25,26 @@ var validResourceIds = builder.Configuration
     .ToHashSet(StringComparer.Ordinal);
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Description = "JWT Bearer token",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT"
+    });
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecuritySchemeReference("Bearer", document, null),
+            new List<string>()
+        }
+    });
+    options.OperationFilter<AnonymousEndpointSecurityFilter>();
+});
 builder.Services.AddSingleton<TransactionStore>();
 builder.Services.AddSingleton(serviceProvider =>
     new WebSocketHub(validResourceIds, serviceProvider.GetRequiredService<ILogger<WebSocketHub>>()));
@@ -30,6 +52,8 @@ builder.Services.AddSingleton(serviceProvider =>
 var jwtSigningKey = builder.Configuration["Jwt:SigningKey"];
 if (string.IsNullOrWhiteSpace(jwtSigningKey))
     throw new InvalidOperationException("Jwt:SigningKey must be supplied through configuration or environment variables.");
+if (Encoding.UTF8.GetByteCount(jwtSigningKey) < 32)
+    throw new InvalidOperationException("Jwt:SigningKey must be at least 32 UTF-8 bytes.");
 
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "scm-4107-order-service";
 var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "scm-4107-clients";
@@ -74,7 +98,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
 app.UseWebSockets();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -132,6 +155,7 @@ app.MapPost("/api/transactions", async (
 .Produces<ApiError>(StatusCodes.Status400BadRequest)
 .Produces<ApiError>(StatusCodes.Status409Conflict)
 .Produces<ApiError>(StatusCodes.Status502BadGateway)
+.Produces(StatusCodes.Status401Unauthorized)
 .RequireAuthorization();
 
 app.MapGet("/api/transactions/{id}", (
@@ -148,6 +172,7 @@ app.MapGet("/api/transactions/{id}", (
 .WithName("GetTransaction")
 .Produces<Transaction>(StatusCodes.Status200OK)
 .Produces<ApiError>(StatusCodes.Status404NotFound)
+.Produces(StatusCodes.Status401Unauthorized)
 .RequireAuthorization();
 
 app.MapPut("/api/transactions/{id}", async (
@@ -207,6 +232,8 @@ app.MapPut("/api/transactions/{id}", async (
 .Produces<ApiError>(StatusCodes.Status404NotFound)
 .Produces<ApiError>(StatusCodes.Status409Conflict)
 .Produces<ApiError>(StatusCodes.Status502BadGateway)
+.Produces(StatusCodes.Status401Unauthorized)
+.Produces(StatusCodes.Status403Forbidden)
 .RequireAuthorization("AdministratorOnly");
 
 app.MapDelete("/api/transactions/{id}", async (
@@ -244,8 +271,23 @@ app.MapDelete("/api/transactions/{id}", async (
 .Produces<ApiError>(StatusCodes.Status404NotFound)
 .Produces<ApiError>(StatusCodes.Status409Conflict)
 .Produces<ApiError>(StatusCodes.Status502BadGateway)
+.Produces(StatusCodes.Status401Unauthorized)
+.Produces(StatusCodes.Status403Forbidden)
 .RequireAuthorization("AdministratorOnly");
 
 app.Run();
 
 public partial class Program;
+
+public sealed class AnonymousEndpointSecurityFilter : IOperationFilter
+{
+    public void Apply(OpenApiOperation operation, OperationFilterContext context)
+    {
+        if (context.ApiDescription.ActionDescriptor.EndpointMetadata?
+            .OfType<IAllowAnonymous>()
+            .Any() == true)
+        {
+            operation.Security = new List<OpenApiSecurityRequirement>();
+        }
+    }
+}

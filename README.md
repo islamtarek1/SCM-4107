@@ -4,6 +4,24 @@ SCM-4107 is a .NET 10 microservices project for managing inventory-backed order 
 
 The project also demonstrates SOAP availability queries, JWT authentication, WebSocket transaction notifications, Docker Compose deployment, Kubernetes deployment, and a Jenkins pipeline.
 
+## Assignment
+
+- Assignment number: 4107
+- Project: `SCM-4107`
+- Namespace: `scm-4107`
+
+## Initial Capacities and Business Limits
+
+The values below are loaded from `assignment-config.json`.
+
+| Resource ID | Initial quantity | Minimum quantity |
+|---|---:|---:|
+| `4107-R1` | 4127 | 2 |
+| `4107-R2` | 4132 | 0 |
+| `4107-R3` | 4137 | 0 |
+
+Stock reservations and adjustments must keep each resource at or above its configured minimum. Reservations and adjustments use positive or signed quantities as enforced by the inventory service.
+
 ## Architecture
 
 ```mermaid
@@ -36,9 +54,32 @@ flowchart LR
 - xUnit, Microsoft.Asp.NETCore.Mvc.Testing, and Coverlet
 - Python 3 for the local JWT generation utility
 
+## Dependency Names and Versions
+
+| Dependency | Version |
+|---|---|
+| .NET / ASP.NET Core | 10.0 |
+| `Google.Protobuf` | 3.37.0 |
+| `Grpc.AspNetCore` | 2.85.0 |
+| `Grpc.Net.Client` | 2.85.0 |
+| `Grpc.Core.Api` | 2.85.0 |
+| `Grpc.Tools` | 2.86.0 |
+| `Microsoft.AspNetCore.Authentication.JwtBearer` | 10.0.16 |
+| `Microsoft.AspNetCore.Mvc.Testing` | 10.0.16 |
+| `Microsoft.AspNetCore.OpenApi` | 10.0.16 |
+| `Microsoft.Bcl.Cryptography` | 10.0.16 |
+| `Microsoft.NET.Test.Sdk` | 17.14.1 |
+| `Swashbuckle.AspNetCore` | 10.2.3 |
+| `xunit` | 2.9.3 |
+| `xunit.runner.visualstudio` | 3.1.4 |
+| `coverlet.collector` | 6.0.4 |
+| Python 3 | 3.x |
+
 ## Services and Communication
 
 ### REST API
+
+The checked-in REST OpenAPI documents are [docs/openapi/order-service.openapi.json](docs/openapi/order-service.openapi.json) and [docs/openapi/inventory-service.openapi.json](docs/openapi/inventory-service.openapi.json). Runtime Swagger is available at `/swagger/v1/swagger.json` and Swagger UI at `/swagger` in Development mode.
 
 #### OrderService
 
@@ -187,6 +228,8 @@ The hub publishes JSON notifications for:
 - `created`
 - `updated`
 - `cancelled`
+
+End-to-end delivery of these notifications to a connected WebSocket client has not been verified.
 
 The PowerShell subscription client is [OrderService/WebSockets/subscribe.ps1](OrderService/WebSockets/subscribe.ps1):
 
@@ -349,10 +392,13 @@ The Kubernetes manifests create:
 - Secret key reference `scm-4107-jwt/signing-key`
 
 For Docker Desktop Kubernetes, OrderService is commonly reachable through the NodePort at `http://localhost:30549`.
+The manifests currently omit container health probes, CPU/memory requests and limits, and a pod security context.
 
 ## Jenkins CI/CD Pipeline
 
 The pipeline is defined in [Jenkinsfile](Jenkinsfile). It uses a Windows agent labeled `windows-docker-desktop` and disables concurrent builds.
+
+The Jenkins installation must provide Pipeline, Git/SCM, Credentials Binding, and the PowerShell plugin (`powershell` step). The pipeline also requires the `scm-4107-jwt-signing-key` Secret Text credential.
 
 1. **Verify Docker Desktop**
    - Requires the `desktop-linux` Docker context.
@@ -376,6 +422,16 @@ The pipeline is defined in [Jenkinsfile](Jenkinsfile). It uses a Windows agent l
    - Waits for deployments and pods to become ready.
    - Lists deployed pods.
 
+### Latest verified Jenkins result
+
+The latest successful Jenkins result is for commit `891fcf5084c115a41ec3a1dea811c854d7bcb4ce`.
+
+- .NET restore and build succeeded with 0 warnings and 0 errors.
+- The Jenkins test run passed 37 tests: 19 in InventoryService.Tests and 18 in OrderService.Tests.
+- Both Docker images built successfully: `scm-4107-inventory:1.0.0` and `scm-4107-order:1.0.0`.
+- Inventory and Order Kubernetes rollouts succeeded. The new pods reached Running and Ready (1/1), with 0 restarts.
+- The NU1903 vulnerability warning did not appear in this run.
+
 ## Testing
 
 Restore and run the complete solution test suite:
@@ -391,7 +447,19 @@ dotnet test .\InventoryService.Tests\InventoryService.Tests.csproj
 dotnet test .\OrderService.Tests\OrderService.Tests.csproj
 ```
 
-No test counts or pass/fail results are stated here unless they have been confirmed by an actual test run.
+### Jenkins test result at `891fcf5`
+
+- InventoryService.Tests: 19 passed.
+- OrderService.Tests: 18 passed.
+- Total: 37 passed.
+
+### Separate local audit (2026-12-20)
+
+- InventoryService.Tests: 19 passed.
+- OrderService.Tests: 19 passed.
+- Total: 38 passed.
+
+This local audit covered the working tree, including an additional uncommitted OrderService test. It is not the Jenkins test result above.
 
 Test coverage includes:
 
@@ -411,7 +479,16 @@ Test coverage includes:
 - JWT success, missing-token, invalid-token, expired-token, signature, issuer, and audience behavior
 - User versus Administrator permissions
 - SOAP availability and WSDL serving
-- WebSocket authentication, subscriptions, invalid subscriptions, and notifications
+- WebSocket authentication, subscriptions, and invalid subscriptions. End-to-end notification delivery was not verified.
+
+## Test Clients
+
+| Protocol | Existing test client/evidence |
+|---|---|
+| REST | xUnit API tests plus the `.http` files for local HTTP requests |
+| gRPC | `OrderService/Services/GrpcInventoryClient.cs` uses the generated client from the `.proto` contract; REST transaction operations exercise service-to-service calls |
+| SOAP | `OrderService/Soap/invoke-soap.ps1` and SOAP xUnit tests |
+| WebSocket | `OrderService/WebSockets/subscribe.ps1` and WebSocket xUnit tests |
 
 ## Project Structure
 
@@ -455,11 +532,40 @@ SCM-4107/
 │   ├── TransactionApiTests.cs
 │   ├── TransactionStoreTests.cs
 │   └── WebSocketNotificationTests.cs
-└── k8s/
+├── k8s/
     ├── namespace.yaml
     ├── inventory.yaml
     └── order.yaml
+├── docs/openapi/
+│   ├── order-service.openapi.json
+│   └── inventory-service.openapi.json
+└── evidence/
+    ├── README.md
+    ├── api/
+    │   └── api-probes.log
+    ├── deployment/
+    │   ├── docker-compose-status.log
+    │   └── kubernetes-status.log
+    ├── jenkins/
+    │   └── jenkins-evidence.log
+    ├── protocols/
+    │   └── protocol-probes.log
+    ├── security/
+    │   └── jwt-probes.log
+    └── tests/
+        └── final-audit-results-20261220-152116.log
 ```
+
+## Sources of External Code
+
+- No third-party source code was copied into the application implementation.
+- NuGet packages, versions, and transitive dependencies are declared in the project and test `.csproj` files.
+- Generated gRPC client/server classes are produced by `Grpc.Tools` from [InventoryService/Protos/inventory.proto](InventoryService/Protos/inventory.proto).
+- Official framework documentation used for implementation and configuration: https://learn.microsoft.com/aspnet/core/
+- Official gRPC documentation: https://learn.microsoft.com/aspnet/core/grpc/
+- Official Docker documentation: https://docs.docker.com/
+- Official Kubernetes documentation: https://kubernetes.io/docs/
+- Official Jenkins documentation: https://www.jenkins.io/doc/
 
 ## Important Notes
 

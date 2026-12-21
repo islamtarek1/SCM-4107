@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using System.Xml.Linq;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -91,6 +92,39 @@ public class SoapAvailabilityTests : IClassFixture<WebApplicationFactory<Program
         XNamespace wsdl = "http://schemas.xmlsoap.org/wsdl/";
         Assert.NotNull(document.Root!.Element(wsdl + "binding"));
         Assert.NotNull(document.Root.Element(wsdl + "service"));
+    }
+
+    [Fact]
+    public async Task OpenApiMarksAnonymousSoapOperationsAsPublic()
+    {
+        using var client = _factory.CreateClient();
+
+        using var response = await client.GetAsync("/swagger/v1/swagger.json");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var soapPath = document.RootElement
+            .GetProperty("paths")
+            .GetProperty("/soap/availability");
+
+        foreach (string method in new[] { "get", "post" })
+        {
+            var operation = soapPath.GetProperty(method);
+            Assert.True(operation.TryGetProperty("security", out var security));
+            Assert.Equal(JsonValueKind.Array, security.ValueKind);
+            Assert.Empty(security.EnumerateArray());
+        }
+
+        Assert.True(soapPath.GetProperty("post")
+            .GetProperty("responses")
+            .TryGetProperty("500", out _));
+
+        var transactionCreate = document.RootElement
+            .GetProperty("paths")
+            .GetProperty("/api/transactions")
+            .GetProperty("post");
+        Assert.False(transactionCreate.TryGetProperty("security", out _));
+        Assert.NotEmpty(document.RootElement.GetProperty("security").EnumerateArray());
     }
 
     private static string CreateRequest(string resourceId) =>

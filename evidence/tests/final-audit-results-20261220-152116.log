@@ -1,0 +1,57 @@
+Final SCM-4107 audit verification
+Timestamp: 2026-12-20T15:21:16+02:00
+Change under verification: SOAP POST OpenAPI now documents HTTP 200 and 500; anonymous SOAP security override; regression test included.
+
+> dotnet restore .\SCM-4107.slnx
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+EXIT=0
+
+> dotnet build .\SCM-4107.slnx --configuration Release --no-restore
+  OrderService -> <LOCAL_BUILD_PATH>\OrderService\bin\Release\net10.0\OrderService.dll
+  InventoryService -> <LOCAL_BUILD_PATH>\InventoryService\bin\Release\net10.0\InventoryService.dll
+  OrderService.Tests -> <LOCAL_BUILD_PATH>\OrderService.Tests\bin\Release\net10.0\OrderService.Tests.dll
+  InventoryService.Tests -> <LOCAL_BUILD_PATH>\InventoryService.Tests\bin\Release\net10.0\InventoryService.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.46
+EXIT=0
+
+> dotnet test .\SCM-4107.slnx --configuration Release --no-build --no-restore
+Test run for <LOCAL_BUILD_PATH>\InventoryService.Tests\bin\Release\net10.0\InventoryService.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for <LOCAL_BUILD_PATH>\OrderService.Tests\bin\Release\net10.0\OrderService.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 116 ms - InventoryService.Tests.dll (net10.0)
+
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 860 ms - OrderService.Tests.dll (net10.0)
+EXIT=0
+
+> dotnet list .\SCM-4107.slnx package --vulnerable --include-transitive
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+
+The given project `InventoryService.Tests` has no vulnerable packages given the current sources.
+The given project `InventoryService` has no vulnerable packages given the current sources.
+The given project `OrderService.Tests` has no vulnerable packages given the current sources.
+The given project `OrderService` has no vulnerable packages given the current sources.
+EXIT=0
+
+> git diff --check
+EXIT=0
+
+Checked-in OpenAPI JSON and SOAP WSDL parse: PASS
+SOAP POST OpenAPI response codes: 200, 500
+Checked-in SOAP POST security requirement count: 0
+
+Result-scope clarification:
+- These 38 passing tests (InventoryService.Tests 19; OrderService.Tests 19) are from the local 2026-12-20 audit of the working tree, including the additional uncommitted OrderService test.
+- They are not Jenkins results.
+- The separately reported Jenkins run at commit 891fcf5084c115a41ec3a1dea811c854d7bcb4ce passed 37 tests: InventoryService.Tests 19 and OrderService.Tests 18.

@@ -1,0 +1,23 @@
+Audit timestamp: 2026-12-20T14:15:44+02:00
+Docker Compose configuration: valid when JWT_SIGNING_KEY is supplied.
+Docker runtime probe: unavailable because the Docker Desktop Linux Engine API was not reachable.
+
+Audit timestamp: 2026-12-20T15:10:09+02:00
+docker compose config --quiet -> exit 0.
+Isolated docker compose up --build -d -> failed during dotnet restore inside both SDK build stages (exit 147).
+Fresh mcr.microsoft.com/dotnet/sdk:10.0 image digest sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e contains a zero-byte /usr/share/dotnet/sdk/10.0.405/dotnet.runtimeconfig.json; container dotnet --info exits 147 with mmap error 22.
+docker system df also reports a missing containerd overlay snapshot path under /var/lib/desktop-containerd. No prune/reset was attempted.
+
+Audit timestamp: 2026-12-20T15:14:33+02:00
+Isolated docker compose up --no-build -d using the existing scm-4107-inventory/order:1.0.0 image tags -> both services Running on a unique network/project; existing Kubernetes and stopped Compose containers were not replaced.
+Protected REST without token -> 401; User create/read -> 201/200; User Admin-only PUT -> 403; Administrator PUT/DELETE -> 200/204.
+SOAP WSDL and live GetAvailability -> 200. REST create/update/delete exercised OrderService-to-InventoryService gRPC.
+No healthchecks are defined in docker-compose.yml. Existing image logs include HTTPS-redirection and ephemeral/unencrypted Data Protection key warnings.
+The isolated audit containers and network were stopped/removed with docker compose down; pre-existing resources were preserved.
+
+Historical-scope note: The entries above record the 2026-12-20 local Compose investigation. The SDK 10.0.405 failure predates the SDK 10.0.100 Dockerfile pin and is not the latest Jenkins result.
+
+Latest verified Jenkins result — summary note (not raw Docker/Compose output):
+- For commit 891fcf5084c115a41ec3a1dea811c854d7bcb4ce, both scm-4107-inventory:1.0.0 and scm-4107-order:1.0.0 images built successfully in Jenkins.
+- This confirms Jenkins image builds; it does not claim that a new Docker Compose deployment was run successfully.
+- See ../jenkins/jenkins-evidence.log for the complete user-provided verified-result summary.

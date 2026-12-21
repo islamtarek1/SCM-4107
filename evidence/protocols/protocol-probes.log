@@ -1,0 +1,21 @@
+Audit timestamp: 2026-12-20
+
+gRPC
+- Contract: InventoryService/Protos/inventory.proto; generated Inventory client is used by OrderService.
+- Live local source checks: OrderService REST create/update/delete and SOAP GetAvailability reached the live HTTP/2 InventoryService and exercised ReserveStock, AdjustStock, ReleaseStock, and GetStock; HTTP outcomes 201/200/204 and SOAP 200.
+- Existing Kubernetes and isolated Compose deployments also completed the same service-to-service create/update/delete and SOAP stock calls successfully.
+- InventoryService.Tests covers all five RPC methods, including ResetInventory. No standalone grpcurl/grpc_cli binary is installed; no standalone direct RPC test client was used.
+
+SOAP
+- GET /soap/availability?wsdl -> 200 and served XML WSDL.
+- Live SOAP 1.1 GetAvailability -> 200 with inventory quantity; malformed XML -> 500 SOAP Fault.
+- Kubernetes NodePort and Compose deployment SOAP operations also returned 200.
+
+WebSocket
+- Live ws://localhost:5149/ws/transactions connection with temporary User JWT -> connected.
+- Valid subscription -> subscribed acknowledgment.
+- End-to-end notification delivery following live REST create/delete operations was not verified.
+- Normal close handshake completed. WebSocket route without a JWT -> 401.
+- WebSocket unit tests passed 3/3 in the focused run; shutdown disconnect exceptions were fixed and no longer appeared in the final suite.
+
+Verified WebSocket runtime scope: authenticated connection, successful subscription acknowledgement, and graceful close. End-to-end notification delivery remains unverified.

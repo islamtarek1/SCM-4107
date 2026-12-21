@@ -1,0 +1,20 @@
+Audit timestamp: 2026-12-20T14:15:44+02:00
+Kubernetes manifest deployment was not executed because no Kubernetes API server was reachable at 127.0.0.1:6443.
+kubectl context remained docker-desktop, but Docker Desktop Kubernetes was not running.
+
+Audit timestamp: 2026-12-20T15:09:22+02:00
+kubectl cluster-info -> control plane reachable at https://127.0.0.1:6443.
+Namespace scm-4107: Active. OrderService and InventoryService deployments: 1/1 Ready. Both pods Running/Ready; each had 4 restarts, last observed prior termination exit code 255; no Warning events in scm-4107.
+Services: inventory ClusterIP port 8080; order NodePort 30549 -> service port 5149.
+kubectl wait --for=condition=Ready for both app pods -> passed.
+kubectl apply --dry-run=client for namespace.yaml, inventory.yaml, and order.yaml -> passed; no resources were applied or changed.
+Live NodePort tests: REST JWT policy and CRUD passed; SOAP WSDL/operation and service-to-service gRPC inventory calls passed.
+Manifest gaps: no readiness/liveness/startup probes, CPU/memory requests or limits, or pod security context. Both workloads are BestEffort.
+Current OrderService logs contain ASP.NET Data Protection key persistence/encryption warnings and a failed HTTPS-port discovery warning from the already-running image; current startup otherwise succeeded.
+
+Historical-scope note: The observations above are from the 2026-12-20 runtime audit and retain the restart counts and conditions observed then. They are not the latest rollout result.
+
+Latest verified Jenkins deployment — summary note (not raw kubectl output):
+- Commit 891fcf5084c115a41ec3a1dea811c854d7bcb4ce: Inventory and Order rollouts succeeded.
+- New pods reached Running and Ready (1/1), with 0 restarts.
+- See ../jenkins/jenkins-evidence.log for the complete user-provided verified-result summary.
